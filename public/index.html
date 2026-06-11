@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Songho — En ligne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   TOKENS & RESET
+══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep:    #0E0906;
+  --bg-board:   #1E1008;
+  --bg-pit:     #2C1810;
+  --bg-pit-h:   #3D2214;
+  --bg-panel:   #160D06;
+  --gold:       #C47C2B;
+  --gold-light: #E8A84A;
+  --gold-dim:   #7A4D1A;
+  --gold-faint: rgba(196,124,43,0.12);
+  --rust:       #8B3A0F;
+  --rust-light: #B85020;
+  --ivory:      #F5E6CC;
+  --ivory-dim:  #A89070;
+  --green:      #4A7C59;
+  --green-light:#62A876;
+  --north-clr:  #3A6EA8;
+  --north-lite: #5A9ED8;
+  --south-clr:  #B85020;
+  --south-lite: #E06030;
+  --shadow:     rgba(0,0,0,0.7);
+  --radius-sm:  4px;
+  --radius-md:  8px;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg-deep);
+  color: var(--ivory);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+
+/* ══════════════════════════════════════
+   SCREENS
+══════════════════════════════════════ */
+.screen { display: none; min-height: 100vh; flex-direction: column; align-items: center; }
+.screen.active { display: flex; }
+
+/* ══════════════════════════════════════
+   SHARED HEADER
+══════════════════════════════════════ */
+.site-header {
+  width: 100%;
+  text-align: center;
+  padding: 28px 20px 10px;
+}
+.site-header h1 {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  text-shadow: 0 0 40px rgba(196,124,43,0.35), 0 2px 8px var(--shadow);
+  line-height: 1;
+}
+.site-header .sub {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  color: var(--ivory-dim);
+  margin-top: 5px;
+  text-transform: uppercase;
+}
+.header-rule {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  margin-top: 14px;
+}
+
+/* ══════════════════════════════════════
+   LOBBY SCREEN
+══════════════════════════════════════ */
+#screen-lobby {
+  justify-content: flex-start;
+}
+
+.lobby-body {
+  width: min(480px, 92vw);
+  margin: 32px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lobby-card {
+  background: var(--bg-board);
+  border: 1px solid rgba(196,124,43,0.22);
+  border-radius: var(--radius-md);
+  padding: 28px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.lobby-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold), var(--gold-dim));
+}
+
+.card-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 18px;
+}
+
+.role-picker {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.role-btn {
+  flex: 1;
+  padding: 11px 8px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  background: transparent;
+  color: var(--ivory-dim);
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.role-btn:hover { border-color: var(--gold-dim); color: var(--ivory); }
+.role-btn.selected.north { border-color: var(--north-lite); color: var(--north-lite); background: rgba(58,110,168,0.12); }
+.role-btn.selected.south { border-color: var(--south-lite); color: var(--south-lite); background: rgba(184,80,32,0.12); }
+
+.lobby-input {
+  width: 100%;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(196,124,43,0.25);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--ivory);
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.lobby-input:focus { border-color: var(--gold); }
+.lobby-input::placeholder { color: rgba(255,255,255,0.2); letter-spacing: 0.15em; font-size: 0.85rem; text-transform: none; }
+
+.lobby-sep {
+  text-align: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  color: var(--ivory-dim);
+  opacity: 0.5;
+  text-transform: uppercase;
+  margin: 4px 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.15em;
+  padding: 11px 24px;
+  border-radius: var(--radius-sm);
+  border: 1px solid;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  width: 100%;
+}
+.btn-primary { background: var(--gold); border-color: var(--gold-light); color: #0E0906; }
+.btn-primary:hover { background: var(--gold-light); }
+.btn-secondary { background: transparent; border-color: var(--gold-dim); color: var(--ivory-dim); }
+.btn-secondary:hover { border-color: var(--gold); color: var(--ivory); }
+.btn-sm { width: auto; padding: 7px 16px; font-size: 0.68rem; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+.lobby-error {
+  font-size: 0.78rem;
+  color: var(--rust-light);
+  text-align: center;
+  min-height: 20px;
+}
+
+/* ══════════════════════════════════════
+   WAITING ROOM
+══════════════════════════════════════ */
+#screen-waiting {
+  justify-content: center;
+}
+.waiting-card {
+  width: min(400px, 92vw);
+  background: var(--bg-board);
+  border: 1px solid rgba(196,124,43,0.22);
+  border-radius: var(--radius-md);
+  padding: 44px 40px;
+  text-align: center;
+}
+.waiting-code-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  color: var(--ivory-dim);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.waiting-code {
+  font-family: 'Cinzel', serif;
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(196,124,43,0.3);
+  margin-bottom: 6px;
+}
+.waiting-hint {
+  font-size: 0.78rem;
+  color: var(--ivory-dim);
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+.waiting-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--gold-dim);
+  animation: dotPulse 1.4s ease-in-out infinite;
+}
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dotPulse {
+  0%,80%,100% { background: var(--gold-dim); transform: scale(1); }
+  40%         { background: var(--gold); transform: scale(1.3); }
+}
+.waiting-role-badge {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 2px;
+  display: inline-block;
+  margin-bottom: 20px;
+}
+.waiting-role-badge.north { border: 1px solid var(--north-lite); color: var(--north-lite); background: rgba(58,110,168,0.1); }
+.waiting-role-badge.south { border: 1px solid var(--south-lite); color: var(--south-lite); background: rgba(184,80,32,0.1); }
+.waiting-role-badge.spectator { border: 1px solid var(--ivory-dim); color: var(--ivory-dim); }
+
+/* ══════════════════════════════════════
+   GAME SCREEN
+══════════════════════════════════════ */
+#screen-game {
+  justify-content: flex-start;
+}
+
+/* Top bar */
+.topbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(196,124,43,0.1);
+  background: rgba(0,0,0,0.2);
+}
+.topbar-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+}
+.topbar-code {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+  color: var(--ivory-dim);
+  border: 1px solid rgba(196,124,43,0.2);
+  padding: 3px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  position: relative;
+}
+.topbar-code:hover { border-color: var(--gold); color: var(--ivory); }
+.copy-flash {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold);
+  color: #0E0906;
+  font-size: 0.65rem;
+  border-radius: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+}
+.copy-flash.show { opacity: 1; }
+
+.net-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.65rem;
+  color: var(--ivory-dim);
+  letter-spacing: 0.1em;
+}
+.net-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  transition: all 0.4s;
+}
+.net-dot.offline { background: var(--rust-light); box-shadow: 0 0 6px var(--rust-light); }
+.net-dot.waiting-peer { background: var(--gold-dim); animation: dotPulse 1.4s ease-in-out infinite; }
+
+/* Role badge in game */
+.my-role-badge {
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 2px;
+}
+.my-role-badge.north { border: 1px solid var(--north-lite); color: var(--north-lite); background: rgba(58,110,168,0.1); }
+.my-role-badge.south { border: 1px solid var(--south-lite); color: var(--south-lite); background: rgba(184,80,32,0.1); }
+.my-role-badge.spectator { border: 1px solid var(--ivory-dim); color: var(--ivory-dim); }
+
+/* Scoreboard */
+.scoreboard {
+  display: flex;
+  align-items: stretch;
+  width: min(680px, 96vw);
+  margin: 14px auto 10px;
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.score-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 16px;
+  position: relative;
+  transition: background 0.3s;
+}
+.score-panel.north { background: rgba(58,110,168,0.1); }
+.score-panel.south { background: rgba(184,80,32,0.1); }
+.score-panel.active-turn.north { background: rgba(58,110,168,0.25); }
+.score-panel.active-turn.south { background: rgba(184,80,32,0.25); }
+.score-panel::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; opacity: 0; transition: opacity 0.3s;
+}
+.score-panel.north::after { background: var(--north-clr); }
+.score-panel.south::after { background: var(--south-clr); }
+.score-panel.active-turn::after { opacity: 1; }
+.score-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.score-panel.north .score-label { color: var(--north-lite); }
+.score-panel.south .score-label { color: var(--south-lite); }
+.score-num {
+  font-family: 'Cinzel', serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ivory);
+}
+.score-bar-wrap { width: 100%; height: 3px; background: rgba(255,255,255,0.07); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.score-bar { height: 100%; border-radius: 2px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+.score-panel.north .score-bar { background: var(--north-lite); }
+.score-panel.south .score-bar { background: var(--south-lite); }
+.score-presence {
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  margin-top: 5px;
+  padding: 2px 8px;
+  border-radius: 2px;
+}
+.score-presence.online  { color: var(--green-light); background: rgba(74,124,89,0.15); }
+.score-presence.offline { color: var(--rust-light);  background: rgba(139,58,15,0.15); }
+.score-presence.waiting { color: var(--gold-dim);    background: rgba(196,124,43,0.1); }
+
+.score-center {
+  width: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  background: rgba(196,124,43,0.05);
+  border-left: 1px solid rgba(196,124,43,0.12);
+  border-right: 1px solid rgba(196,124,43,0.12);
+}
+.turn-label { font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ivory-dim); margin-bottom: 3px; }
+.turn-name { font-family: 'Cinzel', serif; font-size: 0.85rem; font-weight: 600; color: var(--gold); text-align: center; }
+.move-count { font-size: 0.62rem; color: var(--ivory-dim); margin-top: 4px; }
+
+/* Board */
+.board-wrap {
+  width: min(760px, 96vw);
+  margin: 0 auto;
+}
+.board {
+  background: var(--bg-board);
+  border: 2px solid var(--gold-dim);
+  border-radius: 12px;
+  padding: 14px 10px;
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(196,124,43,0.07), 0 8px 40px rgba(0,0,0,0.6),
+              inset 0 1px 0 rgba(196,124,43,0.1), inset 0 -1px 0 rgba(0,0,0,0.4);
+}
+.board::before {
+  content: ''; position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
+  background-image:
+    repeating-linear-gradient(92deg, transparent, transparent 60px, rgba(196,124,43,0.012) 60px, rgba(196,124,43,0.012) 61px),
+    repeating-linear-gradient(88deg, transparent, transparent 40px, rgba(0,0,0,0.035) 40px, rgba(0,0,0,0.035) 41px);
+}
+.player-row {
+  display: flex; align-items: center; gap: 6px; padding: 5px 0; position: relative; z-index: 1;
+}
+.player-row.north { flex-direction: row-reverse; }
+.player-tag {
+  width: 26px; writing-mode: vertical-lr; text-orientation: mixed;
+  font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.18em;
+  text-transform: uppercase; opacity: 0.45; user-select: none; flex-shrink: 0;
+}
+.player-tag.north { color: var(--north-lite); transform: rotate(180deg); }
+.player-tag.south { color: var(--south-lite); }
+.pits-row { display: flex; gap: 6px; flex: 1; justify-content: center; }
+.player-row.north .pits-row { flex-direction: row-reverse; }
+
+/* Pit */
+.pit {
+  flex: 1; min-width: 0; aspect-ratio: 1; max-width: 84px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 35%, var(--bg-pit-h), var(--bg-pit) 70%, #150C06);
+  border: 1.5px solid rgba(196,124,43,0.16);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: default; position: relative;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+  box-shadow: inset 0 3px 8px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.4);
+  user-select: none;
+}
+.pit::before {
+  content: ''; position: absolute; top: 3px; left: 8%; right: 8%; height: 28%;
+  border-radius: 50%; background: linear-gradient(180deg,rgba(255,255,255,0.055) 0%,transparent 100%);
+  pointer-events: none;
+}
+.pit.legal {
+  cursor: pointer; border-color: var(--gold-dim);
+  box-shadow: inset 0 3px 8px rgba(0,0,0,0.4), 0 0 12px rgba(196,124,43,0.22), 0 3px 10px rgba(0,0,0,0.4);
+  animation: pulseGlow 2.2s ease-in-out infinite;
+}
+.pit.legal:hover {
+  border-color: var(--gold-light); transform: translateY(-3px) scale(1.04); z-index: 10;
+  box-shadow: inset 0 3px 8px rgba(0,0,0,0.3), 0 0 24px rgba(196,124,43,0.48), 0 6px 18px rgba(0,0,0,0.5);
+  animation: none;
+}
+.pit.last-moved { border-color: var(--gold); box-shadow: inset 0 3px 8px rgba(0,0,0,0.3), 0 0 18px rgba(196,124,43,0.4); }
+.pit.forbidden { opacity: 0.3; cursor: not-allowed; }
+.pit.attack-pit { border-style: dashed; border-color: rgba(196,124,43,0.28); }
+.pit.captured-flash { animation: captureFlash 0.55s ease forwards; }
+
+@keyframes pulseGlow {
+  0%,100% { box-shadow: inset 0 3px 8px rgba(0,0,0,0.4), 0 0 10px rgba(196,124,43,0.2); }
+  50%      { box-shadow: inset 0 3px 8px rgba(0,0,0,0.4), 0 0 20px rgba(196,124,43,0.45); }
+}
+@keyframes captureFlash {
+  0%   { border-color: var(--green); box-shadow: 0 0 24px var(--green); }
+  100% { border-color: rgba(196,124,43,0.16); box-shadow: inset 0 3px 8px rgba(0,0,0,0.5); }
+}
+@keyframes seedBounce { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+.pit.just-received .seed-count { animation: seedBounce 0.3s ease; }
+
+.seed-count {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(0.95rem, 2.4vw, 1.3rem);
+  font-weight: 600; color: var(--ivory); line-height: 1; position: relative; z-index: 2;
+}
+.seed-count.empty   { color: rgba(255,255,255,0.12); }
+.seed-count.granary { color: var(--gold-light); }
+
+.granary-badge {
+  position: absolute; top: -5px; right: -5px;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--gold); color: #0E0906;
+  font-size: 0.44rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 5; box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+
+.board-divider {
+  height: 1px; background: linear-gradient(90deg, transparent, rgba(196,124,43,0.28), transparent);
+  margin: 8px 0; position: relative; z-index: 1;
+}
+.board-divider-label {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: var(--bg-board); padding: 0 10px;
+  font-size: 0.55rem; letter-spacing: 0.28em; color: var(--gold-dim);
+  font-family: 'Cinzel', serif; text-transform: uppercase; white-space: nowrap;
+}
+
+/* Message */
+.message-bar {
+  width: min(760px, 96vw); margin: 10px auto 4px;
+  min-height: 38px; display: flex; align-items: center; justify-content: center;
+}
+.message-text {
+  font-size: 0.85rem; color: var(--ivory-dim); text-align: center;
+  letter-spacing: 0.03em; transition: color 0.3s;
+}
+.message-text.warn    { color: var(--rust-light); }
+.message-text.success { color: var(--green-light); }
+.message-text.info    { color: var(--gold-light); font-weight: 500; }
+
+/* Controls */
+.game-controls {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  justify-content: center;
+  width: min(760px, 96vw); margin: 6px auto 10px;
+}
+
+/* ══════════════════════════════════════
+   CHAT
+══════════════════════════════════════ */
+.chat-panel {
+  width: min(760px, 96vw); margin: 8px auto 24px;
+  background: var(--bg-board);
+  border: 1px solid rgba(196,124,43,0.14);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  max-height: 0; transition: max-height 0.35s ease;
+}
+.chat-panel.open { max-height: 260px; }
+
+.chat-messages {
+  height: 180px; overflow-y: auto; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.chat-messages::-webkit-scrollbar { width: 3px; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+.chat-msg {
+  display: flex; gap: 8px; align-items: baseline;
+  font-size: 0.76rem; color: var(--ivory-dim);
+}
+.chat-msg .who { font-weight: 600; flex-shrink: 0; }
+.chat-msg .who.north  { color: var(--north-lite); }
+.chat-msg .who.south  { color: var(--south-lite); }
+.chat-msg .who.system { color: var(--ivory-dim); font-style: italic; }
+.chat-msg.system-msg .text { color: rgba(255,255,255,0.28); font-style: italic; }
+
+.chat-input-row {
+  display: flex; gap: 8px; padding: 8px 10px;
+  border-top: 1px solid rgba(196,124,43,0.1);
+}
+.chat-input {
+  flex: 1; background: rgba(0,0,0,0.25); border: 1px solid rgba(196,124,43,0.18);
+  border-radius: var(--radius-sm); padding: 8px 12px;
+  color: var(--ivory); font-size: 0.8rem; font-family: 'Inter', sans-serif;
+  outline: none; transition: border-color 0.2s;
+}
+.chat-input:focus { border-color: var(--gold-dim); }
+.chat-send {
+  padding: 8px 14px; background: var(--gold); border: none;
+  border-radius: var(--radius-sm); color: #0E0906;
+  font-family: 'Cinzel', serif; font-size: 0.68rem;
+  letter-spacing: 0.12em; cursor: pointer; transition: background 0.2s;
+  text-transform: uppercase;
+}
+.chat-send:hover { background: var(--gold-light); }
+
+/* ══════════════════════════════════════
+   END OVERLAY
+══════════════════════════════════════ */
+.overlay {
+  position: fixed; inset: 0; background: rgba(5,3,2,0.88);
+  display: none; align-items: center; justify-content: center;
+  z-index: 200; backdrop-filter: blur(4px);
+}
+.overlay.show { display: flex; }
+.end-card {
+  background: var(--bg-board); border: 1px solid var(--gold-dim);
+  border-radius: var(--radius-md); padding: 44px 52px; text-align: center;
+  max-width: 400px; box-shadow: 0 24px 80px rgba(0,0,0,0.8);
+  animation: cardIn 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes cardIn {
+  from { transform: translateY(30px) scale(0.95); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+.end-crown { font-size: 2.8rem; margin-bottom: 10px; }
+.end-eyebrow { font-size: 0.62rem; letter-spacing: 0.38em; text-transform: uppercase; color: var(--ivory-dim); margin-bottom: 7px; }
+.end-winner { font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 700; color: var(--gold); margin-bottom: 5px; }
+.end-reason { font-size: 0.75rem; color: var(--ivory-dim); margin-bottom: 5px; }
+.end-scores { display: flex; gap: 22px; justify-content: center; margin: 14px 0 22px; }
+.end-score-item { text-align: center; }
+.end-score-lbl { font-size: 0.6rem; letter-spacing: 0.18em; color: var(--ivory-dim); text-transform: uppercase; }
+.end-score-val { font-family: 'Cinzel', serif; font-size: 1.9rem; font-weight: 700; }
+.end-score-item.north .end-score-val { color: var(--north-lite); }
+.end-score-item.south .end-score-val { color: var(--south-lite); }
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+.toast-container {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  z-index: 300; pointer-events: none;
+}
+.toast {
+  background: var(--bg-board); border: 1px solid rgba(196,124,43,0.3);
+  border-radius: var(--radius-sm); padding: 9px 20px;
+  font-size: 0.78rem; color: var(--ivory); white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  animation: toastIn 0.25s ease;
+}
+.toast.fading { animation: toastOut 0.3s ease forwards; }
+@keyframes toastIn  { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: none; } }
+@keyframes toastOut { from { opacity:1; } to { opacity:0; transform: translateY(6px); } }
+
+@media (max-width: 520px) {
+  .lobby-card { padding: 20px 18px; }
+  .end-card { padding: 30px 22px; }
+  .topbar-title { font-size: 0.9rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════
+     SCREEN : LOBBY
+═══════════════════════════ -->
+<div id="screen-lobby" class="screen active">
+  <header class="site-header">
+    <h1>SONGHO</h1>
+    <div class="sub">Multijoueur · En ligne</div>
+    <div class="header-rule"></div>
+  </header>
+
+  <div class="lobby-body">
+
+    <!-- Créer une salle -->
+    <div class="lobby-card">
+      <div class="card-title">Créer une partie</div>
+      <div class="role-picker">
+        <button class="role-btn north selected" id="create-role-north" onclick="selectCreateRole('north')">Nord</button>
+        <button class="role-btn south" id="create-role-south" onclick="selectCreateRole('south')">Sud</button>
+      </div>
+      <button class="btn btn-primary" onclick="createRoom()">Créer &amp; inviter</button>
+    </div>
+
+    <div class="lobby-sep">— ou rejoindre —</div>
+
+    <!-- Rejoindre une salle -->
+    <div class="lobby-card">
+      <div class="card-title">Rejoindre une partie</div>
+      <input class="lobby-input" id="join-code-input" maxlength="4" placeholder="Code de la salle"
+             oninput="this.value=this.value.toUpperCase()"
+             onkeydown="if(event.key==='Enter') joinRoom()">
+      <div style="height:10px"></div>
+      <button class="btn btn-primary" onclick="joinRoom()">Rejoindre</button>
+    </div>
+
+    <div class="lobby-error" id="lobby-error"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     SCREEN : WAITING
+═══════════════════════════ -->
+<div id="screen-waiting" class="screen">
+  <div class="waiting-card">
+    <div class="waiting-code-label">Code de la salle</div>
+    <div class="waiting-code" id="waiting-code">—</div>
+    <div class="waiting-hint">Partagez ce code avec votre adversaire.<br>La partie démarrera dès qu'il rejoint.</div>
+    <div class="waiting-role-badge" id="waiting-role-badge">Nord</div>
+    <div class="waiting-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div id="waiting-status" style="font-size:0.75rem;color:var(--ivory-dim);margin-bottom:16px">En attente de l'adversaire…</div>
+    <button class="btn btn-secondary" onclick="goLobby()" style="width:auto;padding:8px 20px;font-size:0.7rem">← Retour</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     SCREEN : GAME
+═══════════════════════════ -->
+<div id="screen-game" class="screen">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-title">SONGHO</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="my-role-badge" id="game-role-badge">—</span>
+      <div class="topbar-code" id="topbar-code" onclick="copyCode()" title="Copier le code">
+        <span id="topbar-code-text">—</span>
+        <div class="copy-flash" id="copy-flash">Copié !</div>
+      </div>
+    </div>
+    <div class="net-status">
+      <div class="net-dot" id="net-dot"></div>
+      <span id="net-label">Connecté</span>
+    </div>
+  </div>
+
+  <!-- Scores -->
+  <div class="scoreboard">
+    <div class="score-panel north" id="panel-north">
+      <div class="score-label">Nord</div>
+      <div class="score-num" id="score-north">0</div>
+      <div class="score-bar-wrap"><div class="score-bar" id="bar-north" style="width:0%"></div></div>
+      <div class="score-presence waiting" id="presence-north">En attente</div>
+    </div>
+    <div class="score-center">
+      <div class="turn-label">Tour</div>
+      <div class="turn-name" id="turn-name">Sud</div>
+      <div class="move-count" id="move-count">Coup #0</div>
+    </div>
+    <div class="score-panel south" id="panel-south">
+      <div class="score-label">Sud</div>
+      <div class="score-num" id="score-south">0</div>
+      <div class="score-bar-wrap"><div class="score-bar" id="bar-south" style="width:0%"></div></div>
+      <div class="score-presence waiting" id="presence-south">En attente</div>
+    </div>
+  </div>
+
+  <!-- Board -->
+  <div class="board-wrap">
+    <div class="board">
+      <div class="player-row north">
+        <div class="player-tag north">Nord</div>
+        <div class="pits-row" id="pits-north"></div>
+      </div>
+      <div class="board-divider"><span class="board-divider-label">Tablier</span></div>
+      <div class="player-row south">
+        <div class="player-tag south">Sud</div>
+        <div class="pits-row" id="pits-south"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message -->
+  <div class="message-bar">
+    <div class="message-text" id="msg">En attente de la connexion…</div>
+  </div>
+
+  <!-- Controls -->
+  <div class="game-controls">
+    <button class="btn btn-primary btn-sm" id="btn-new-game" onclick="requestNewGame()">Nouvelle partie</button>
+    <button class="btn btn-secondary btn-sm" onclick="toggleChat()">Chat</button>
+    <button class="btn btn-secondary btn-sm" onclick="goLobby()">Quitter</button>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-panel" id="chat-panel">
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" maxlength="120" placeholder="Message…"
+             onkeydown="if(event.key==='Enter') sendChat()">
+      <button class="chat-send" onclick="sendChat()">Envoyer</button>
+    </div>
+  </div>
+</div>
+
+<!-- End overlay -->
+<div class="overlay" id="overlay">
+  <div class="end-card">
+    <div class="end-crown" id="end-crown">🏆</div>
+    <div class="end-eyebrow">Fin de partie</div>
+    <div class="end-winner" id="end-winner">—</div>
+    <div class="end-reason" id="end-reason"></div>
+    <div class="end-scores">
+      <div class="end-score-item north">
+        <div class="end-score-lbl">Nord</div>
+        <div class="end-score-val" id="end-score-north">0</div>
+      </div>
+      <div class="end-score-item south">
+        <div class="end-score-lbl">Sud</div>
+        <div class="end-score-val" id="end-score-south">0</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="requestNewGame(); closeOverlay()">Rejouer</button>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Socket.io (injecté par le serveur) -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+/* ════════════════════════════════════
+   ÉTAT CLIENT
+════════════════════════════════════ */
+let socket       = null;
+let myRole       = null;   // "north" | "south" | "spectator"
+let roomCode     = null;
+let gameState    = null;
+let chatOpen     = false;
+let createRole   = "north";
+
+/* ════════════════════════════════════
+   ÉCRANS
+════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(`screen-${id}`).classList.add("active");
+}
+
+function goLobby() {
+  showScreen("lobby");
+  closeOverlay();
+  document.getElementById("lobby-error").textContent = "";
+  if (socket) { socket.disconnect(); socket = null; }
+  myRole = roomCode = gameState = null;
+}
+
+/* ════════════════════════════════════
+   CONNEXION SOCKET
+════════════════════════════════════ */
+function connectSocket(onConnected) {
+  if (socket && socket.connected) { onConnected(); return; }
+  socket = io({ transports: ["websocket","polling"] });
+
+  socket.on("connect", () => {
+    setNetStatus("online");
+    onConnected();
+  });
+  socket.on("disconnect", () => setNetStatus("offline"));
+  socket.on("connect_error", () => setNetStatus("offline"));
+
+  socket.on("room-created", ({ code, role }) => {
+    roomCode = code;
+    myRole   = role;
+    document.getElementById("waiting-code").textContent = code;
+    document.getElementById("waiting-role-badge").textContent  = role === "north" ? "Nord" : "Sud";
+    document.getElementById("waiting-role-badge").className    = `waiting-role-badge ${role}`;
+    showScreen("waiting");
+  });
+
+  socket.on("role-assigned", ({ role, message }) => {
+    myRole = role;
+    if (message) showToast(message);
+    // If we were waiting for auto-role after joining, now we know
+    setGameRoleBadge(role);
+  });
+
+  socket.on("player-joined", ({ role }) => {
+    const label = role === "north" ? "Nord" : role === "south" ? "Sud" : "Spectateur";
+    document.getElementById("waiting-status").textContent = `${label} a rejoint !`;
+    addChatMsg("system", null, `${label} a rejoint la partie.`);
+    showToast(`${label} a rejoint`);
+  });
+
+  socket.on("player-disconnected", ({ role }) => {
+    const label = role === "north" ? "Nord" : role === "south" ? "Sud" : "Spectateur";
+    showToast(`${label} s'est déconnecté`, true);
+    addChatMsg("system", null, `${label} s'est déconnecté.`);
+    updatePresence(role, "offline");
+  });
+
+  socket.on("state-update", (data) => {
+    gameState = data;
+    // If we were in waiting room and both players present → go to game
+    if (data.players.north === "connected" && data.players.south === "connected") {
+      showScreen("game");
+      setGameRoleBadge(myRole);
+      updatePresence("north", data.players.north);
+      updatePresence("south", data.players.south);
+    }
+    updatePresence("north", data.players.north);
+    updatePresence("south", data.players.south);
+    renderBoard(data);
+  });
+
+  socket.on("game-over", ({ winner, reason, scores }) => {
+    setTimeout(() => showEndOverlay(winner, reason, scores), 400);
+  });
+
+  socket.on("game-reset", () => {
+    closeOverlay();
+    showToast("Nouvelle partie !");
+    addChatMsg("system", null, "Nouvelle partie démarrée.");
+  });
+
+  socket.on("chat-msg", ({ role, text, ts }) => {
+    addChatMsg(role, role, text);
+  });
+
+  socket.on("error", ({ message }) => {
+    document.getElementById("lobby-error").textContent = message;
+    showToast(message, true);
+  });
+}
+
+/* ════════════════════════════════════
+   LOBBY ACTIONS
+════════════════════════════════════ */
+function selectCreateRole(role) {
+  createRole = role;
+  document.getElementById("create-role-north").classList.toggle("selected", role==="north");
+  document.getElementById("create-role-north").classList.toggle("north", role==="north");
+  document.getElementById("create-role-south").classList.toggle("selected", role==="south");
+  document.getElementById("create-role-south").classList.toggle("south", role==="south");
+}
+
+function createRoom() {
+  document.getElementById("lobby-error").textContent = "";
+  connectSocket(() => {
+    socket.emit("create-room", { role: createRole });
+  });
+}
+
+function joinRoom() {
+  document.getElementById("lobby-error").textContent = "";
+  const code = document.getElementById("join-code-input").value.trim().toUpperCase();
+  if (code.length < 4) {
+    document.getElementById("lobby-error").textContent = "Entrez un code de 4 caractères.";
+    return;
+  }
+  connectSocket(() => {
+    socket.emit("join-room", { code, role: null }); // auto-assign
+    roomCode = code;
+    document.getElementById("topbar-code-text").textContent = code;
+    showScreen("game");
+    document.getElementById("msg").textContent = "Connexion à la salle…";
+  });
+}
+
+/* ════════════════════════════════════
+   BOARD
+════════════════════════════════════ */
+(function buildBoard() {
+  ["north","south"].forEach(pl => {
+    const container = document.getElementById(`pits-${pl}`);
+    container.innerHTML = "";
+    for (let i = 0; i < 7; i++) {
+      const pit = document.createElement("div");
+      pit.className = "pit";
+      pit.id = `pit-${pl}-${i}`;
+      pit.innerHTML = `<span class="seed-count" id="count-${pl}-${i}">0</span>`;
+      pit.addEventListener("click", () => onPitClick(pl, i));
+      container.appendChild(pit);
+    }
+  });
+})();
+
+function renderBoard(data) {
+  if (!data) return;
+  const board       = data.board;
+  const legalMoves  = data.legalMoves || [];
+  const legalSet    = new Set(legalMoves.map(m => `${m.player}-${m.pitIndex}`));
+
+  ["north","south"].forEach(pl => {
+    for (let i = 0; i < 7; i++) {
+      const el    = document.getElementById(`pit-${pl}-${i}`);
+      const cnt   = document.getElementById(`count-${pl}-${i}`);
+      const seeds = board[pl][i];
+
+      cnt.textContent = seeds > 0 ? seeds : "·";
+      cnt.className   = "seed-count" + (seeds===0?" empty":seeds>13?" granary":"");
+
+      // Granary badge
+      let badge = el.querySelector(".granary-badge");
+      if (seeds > 13) {
+        if (!badge) {
+          badge = document.createElement("div");
+          badge.className = "granary-badge";
+          badge.textContent = "G";
+          el.appendChild(badge);
+        }
+      } else { if (badge) badge.remove(); }
+
+      el.classList.remove("legal","forbidden","last-moved","attack-pit","captured-flash");
+      const isAtt = (pl==="north"&&i===6)||(pl==="south"&&i===0);
+      if (isAtt) el.classList.add("attack-pit");
+
+      if (data.status === "playing") {
+        const isMyTurn = (myRole === data.currentPlayer);
+        if (pl === data.currentPlayer && seeds > 0) {
+          if (legalSet.has(`${pl}-${i}`) && isMyTurn) el.classList.add("legal");
+          else if (seeds > 0)                          el.classList.add("forbidden");
+        }
+      }
+    }
+  });
+
+  // Last move
+  const lastH = data.history?.[data.history.length-1];
+  if (lastH) {
+    document.getElementById(`pit-${lastH.player}-${lastH.pitIndex}`)?.classList.add("last-moved");
+  }
+
+  // Scores
+  const sn = data.scores.north, ss = data.scores.south;
+  document.getElementById("score-north").textContent = sn;
+  document.getElementById("score-south").textContent = ss;
+  document.getElementById("bar-north").style.width = Math.min(100,(sn/40)*100)+"%";
+  document.getElementById("bar-south").style.width = Math.min(100,(ss/40)*100)+"%";
+
+  // Turn
+  const pn = document.getElementById("panel-north");
+  const ps = document.getElementById("panel-south");
+  pn.classList.toggle("active-turn", data.currentPlayer==="north" && data.status==="playing");
+  ps.classList.toggle("active-turn", data.currentPlayer==="south" && data.status==="playing");
+  document.getElementById("turn-name").textContent  = data.currentPlayer==="north" ? "Nord" : "Sud";
+  document.getElementById("move-count").textContent = `Coup #${data.moveNumber}`;
+
+  // Message
+  renderMsg(data, legalMoves);
+
+  // Topbar code
+  if (roomCode) document.getElementById("topbar-code-text").textContent = roomCode;
+}
+
+function renderMsg(data, legalMoves) {
+  const el  = document.getElementById("msg");
+  const pl  = data.currentPlayer;
+  const plL = pl==="north" ? "Nord" : "Sud";
+
+  if (data.status !== "playing") { el.className="message-text"; el.innerHTML="Partie terminée."; return; }
+
+  const isMyTurn = myRole === pl;
+  if (myRole === "spectator") {
+    el.className = "message-text";
+    el.innerHTML = `C'est au tour de <strong>${plL}</strong>.`;
+    return;
+  }
+
+  if (!isMyTurn) {
+    el.className = "message-text";
+    el.innerHTML = `En attente de <strong>${plL}</strong>…`;
+    return;
+  }
+
+  // My turn
+  const opp = pl==="north" ? "south" : "north";
+  const oppL = opp==="north" ? "Nord" : "Sud";
+  if (!legalMoves.length) {
+    el.className="message-text warn"; el.innerHTML="Aucun coup légal. Fin de partie."; return;
+  }
+  if (legalMoves[0].forcedDonation) {
+    el.className="message-text warn"; el.innerHTML=`Don forcé obligatoire à <strong>${oppL}</strong>.`; return;
+  }
+  el.className="message-text info";
+  el.innerHTML=`À vous de jouer — <strong>${legalMoves.length}</strong> coup(s) possible(s).`;
+}
+
+/* ════════════════════════════════════
+   PIT CLICK
+════════════════════════════════════ */
+function onPitClick(pl, idx) {
+  if (!socket || !gameState) return;
+  if (gameState.status !== "playing") return;
+  if (myRole === "spectator") return;
+  if (myRole !== gameState.currentPlayer) { showToast("Ce n'est pas votre tour."); return; }
+  if (pl !== myRole) return;
+
+  socket.emit("play-move", { pitIndex: idx });
+}
+
+/* ════════════════════════════════════
+   UTILS
+════════════════════════════════════ */
+function setNetStatus(s) {
+  const dot   = document.getElementById("net-dot");
+  const label = document.getElementById("net-label");
+  dot.className   = "net-dot" + (s==="offline" ? " offline" : s==="waiting" ? " waiting-peer" : "");
+  label.textContent = s==="offline" ? "Hors ligne" : s==="waiting" ? "En attente" : "Connecté";
+}
+
+function setGameRoleBadge(role) {
+  const el = document.getElementById("game-role-badge");
+  el.textContent = role==="north" ? "Vous : Nord" : role==="south" ? "Vous : Sud" : "Spectateur";
+  el.className   = `my-role-badge ${role}`;
+}
+
+function updatePresence(role, status) {
+  const el = document.getElementById(`presence-${role}`);
+  if (!el) return;
+  el.className = `score-presence ${status}`;
+  el.textContent = status==="connected" ? "En ligne" : status==="offline" ? "Hors ligne" : "En attente";
+}
+
+function requestNewGame() {
+  if (!socket) return;
+  socket.emit("new-game");
+}
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById("chat-panel").classList.toggle("open", chatOpen);
+  if (chatOpen) document.getElementById("chat-input").focus();
+}
+
+function sendChat() {
+  const input = document.getElementById("chat-input");
+  const text  = input.value.trim();
+  if (!text || !socket) return;
+  socket.emit("chat-msg", { text });
+  input.value = "";
+}
+
+function addChatMsg(who, role, text) {
+  const box  = document.getElementById("chat-messages");
+  const div  = document.createElement("div");
+  div.className = `chat-msg${who==="system"?" system-msg":""}`;
+  const whoLabel = who==="system" ? "—" : who==="north" ? "Nord" : "Sud";
+  const whoCls   = who==="system" ? "system" : who;
+  div.innerHTML  = `<span class="who ${whoCls}">${whoLabel}</span><span class="text">${text}</span>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function showEndOverlay(winner, reason, scores) {
+  const reasons = {
+    score_40: "Score de 40 atteint",
+    low_board: "Moins de 10 graines sur le tablier",
+    solidarity_impossible: "Solidarité impossible",
+    no_legal_move: "Aucun coup légal"
+  };
+  document.getElementById("end-crown").textContent  = winner==="draw" ? "🤝" : "🏆";
+  document.getElementById("end-winner").textContent = winner==="north"?"Nord":winner==="south"?"Sud":"Match nul";
+  document.getElementById("end-reason").textContent = reasons[reason] || reason;
+  document.getElementById("end-score-north").textContent = scores.north;
+  document.getElementById("end-score-south").textContent = scores.south;
+  document.getElementById("overlay").classList.add("show");
+}
+function closeOverlay() { document.getElementById("overlay").classList.remove("show"); }
+
+function copyCode() {
+  if (!roomCode) return;
+  navigator.clipboard.writeText(roomCode).catch(()=>{});
+  const flash = document.getElementById("copy-flash");
+  flash.classList.add("show");
+  setTimeout(() => flash.classList.remove("show"), 900);
+}
+
+function showToast(msg, warn=false) {
+  const box   = document.getElementById("toast-container");
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.textContent = msg;
+  if (warn) toast.style.borderColor = "rgba(184,80,32,0.5)";
+  box.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add("fading");
+    setTimeout(() => toast.remove(), 320);
+  }, 2400);
+}
+</script>
+</body>
+</html>
